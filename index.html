@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hola System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- شاشة الدخول -->
+  <section id="login" class="login" hidden>
+    <form id="loginForm" class="login-card">
+      <div class="brand big"><span class="logo">H</span> Hola System</div>
+      <p class="muted">النظام المحاسبي والإداري المتكامل</p>
+      <label>البريد الإلكتروني<input name="email" type="email" value="admin@hola.local" required></label>
+      <label>كلمة المرور<input name="password" type="password" value="admin123" required></label>
+      <button class="btn primary" type="submit">تسجيل الدخول</button>
+      <p id="loginErr" class="error"></p>
+    </form>
+  </section>
+
+  <!-- التطبيق -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">H</span> <span>Hola System</span></div>
+      <nav>
+        <button data-view="dashboard" class="active">لوحة التحكم</button>
+        <button data-view="accounts">شجرة الحسابات</button>
+        <button data-view="entries">القيود اليومية</button>
+        <button data-view="sales">المبيعات</button>
+        <button data-view="purchases">المشتريات</button>
+        <button data-view="inventory">المخزون</button>
+        <button data-view="contacts">العملاء والموردون</button>
+        <button data-view="reports">التقارير والقوائم المالية</button>
+      </nav>
+      <p class="soon">قريبًا: المصروفات، عروض الأسعار، الإعدادات</p>
+    </aside>
+    <main>
+      <header class="topbar">
+        <h1 id="title">لوحة التحكم</h1>
+        <div><span id="userName" class="muted"></span> <button id="logout" class="btn ghost">خروج</button></div>
+      </header>
+      <div id="view" class="view"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+  <script src="modules.js"></script>
+</body>
+</html>

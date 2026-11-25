@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* هوية Hola System: كحلي + أزرق ملكي + أحمر محدود */
+@theme {
+  --color-navy-950: #071530;
+  --color-navy-900: #0b1f3f;
+  --color-navy-800: #12305e;
+  --color-navy-700: #1a4080;
+  --color-royal-700: #173fb0;
+  --color-royal-600: #1d4ed8;
+  --color-royal-500: #3b6cf0;
+  --color-royal-100: #dbe7ff;
+  --color-royal-50: #eef4ff;
+  --color-flag: #d92d3a;
+  --color-flag-50: #fdecee;
+  --font-sans: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+body {
+  background: #f3f5f9;
+  color: #14213a;
+}
+
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.animate-pop { animation: pop .18s ease-out; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0 !important; }
+}
+
+/* الطباعة / حفظ PDF لجزء واحد من الصفحة (lib/excel.js → printElement) */
+.print-box { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.printing > *:not(.print-box) { display: none !important; }
+  body.printing .print-box { display: block; color: #0b1f3f; font-size: 12px; }
+  .print-box .overflow-x-auto, .print-box .max-w-3xl, .print-box .max-w-5xl { overflow: visible !important; max-width: none !important; }
+  .print-box table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+  .print-box tr { page-break-inside: avoid; }
+  .print-box th { background: #eef4ff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-box td, .print-box th { border-bottom: 1px solid #e2e8f0; padding: 5px 8px !important; }
+  .print-box section { border: 0 !important; box-shadow: none !important; }
+  .print-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 3px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 14px; }
+  .print-company { font-size: 18px; font-weight: 800; }
+  .print-title { font-size: 17px; font-weight: 800; text-align: center; }
+  .print-sub { font-size: 11px; color: #64748b; font-weight: 400; }
+}
