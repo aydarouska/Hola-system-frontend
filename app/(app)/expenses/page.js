@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, useCan, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, useCan, useRun , useUrlRecord } from "@/components/ui";
 import { leafAccounts, money, toCents, today } from "@/lib/format";
 import Attachments from "@/components/Attachments";
 
@@ -15,7 +15,8 @@ export default function ExpensesPage() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState(null);
+  const [viewId, openView, closeView, recHref] = useUrlRecord();
+  const view = viewId ? (data || []).find((x) => x.id === viewId) || null : null;
   const blank = { date: today(), account_id: "", pay_account_id: "", amount: "", memo: "" };
   const [form, setForm] = useState(blank);
 
@@ -40,7 +41,7 @@ export default function ExpensesPage() {
           </Select>
           <span className="ms-auto rounded-xl bg-flag-50 px-4 py-2 text-sm font-bold text-flag">الإجمالي: <span dir="ltr">{money(total)}</span></span>
         </div>
-        <DataTable rows={rows} onRowClick={setView} empty="لا توجد مصروفات مطابقة" columns={[
+        <DataTable rows={rows} onRowClick={(x) => openView(x.id)} rowHref={(x) => recHref(x.id)} empty="لا توجد مصروفات مطابقة" columns={[
           { key: "date", label: "التاريخ" }, { key: "memo", label: "الوصف", render: (x) => <span className="font-semibold">{x.memo}</span> },
           { key: "account", label: "التصنيف", render: (x) => <Badge tone="blue">{x.account}</Badge> },
           { key: "pay_account", label: "وسيلة الدفع" }, { key: "entry_id", label: "قيد رقم" },
@@ -48,7 +49,7 @@ export default function ExpensesPage() {
         ]} />
       </Card>
 
-      <Modal open={!!view} onClose={() => setView(null)} title={`مصروف: ${view?.memo || ""}`} exportTitle={view ? `إيصال مصروف - ${view.memo}` : null}>
+      <Modal open={!!view} onClose={closeView} title={`مصروف: ${view?.memo || ""}`} exportTitle={view ? `إيصال مصروف - ${view.memo}` : null}>
         {view && (
           <div className="grid gap-4">
             <table className="w-full text-sm [&_td]:border-b [&_td]:border-slate-100 [&_td]:px-3 [&_td]:py-2"><tbody>

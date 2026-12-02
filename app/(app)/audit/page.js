@@ -14,6 +14,11 @@ const ACTIONS = [
   [/^\/api\/payroll/, "مسير رواتب"], [/^\/api\/employees/, "بيانات موظف"], [/^\/api\/advances/, "سلفة موظف"],
   [/^\/api\/users/, "المستخدمين"], [/^\/api\/settings/, "الإعدادات"], [/^\/api\/accounts/, "شجرة الحسابات"], [/^\/api\/products/, "صنف"],
   [/^\/api\/contacts/, "عميل / مورد"], [/^\/api\/reps/, "مندوب"],
+  [/^\/api\/assets\/\d+\/dispose/, "بيع / استبعاد أصل"], [/^\/api\/assets-depreciate/, "تسجيل الإهلاك المستحق"], [/^\/api\/assets/, "أصل ثابت"],
+  [/^\/api\/commissions\/rates/, "نسب العمولات"], [/^\/api\/commissions\/calc/, "تسجيل عمولات المناديب"], [/^\/api\/commissions\/\d+\/pay/, "صرف عمولة"],
+  [/^\/api\/commissions/, "عمولة"], [/^\/api\/payroll-settings/, "إعدادات المرتبات"],
+  [/^\/api\/platform\/tenants\/\d+\/enter/, "دخول لشركة"], [/^\/api\/platform\/tenants\/\d+\/access/, "بيانات دخول شركة"], [/^\/api\/platform/, "إدارة المنصة"],
+  [/^\/api\/me\/profile/, "الملف الشخصي"], [/^\/api\/me\/avatar/, "الصورة الشخصية"], [/^\/api\/me\/sessions/, "جلسات الدخول"], [/^\/api\/register/, "تسجيل شركة جديدة"],
 ];
 const action = (l) => (ACTIONS.find(([re]) => re.test(l.path))?.[1] || l.path) + (l.method === "DELETE" ? " (حذف)" : l.method === "PUT" ? " (تعديل)" : "");
 // تفاصيل الاستيراد بتبقى طويلة، فبنعرض أول جزء والباقي عند الوقوف بالماوس

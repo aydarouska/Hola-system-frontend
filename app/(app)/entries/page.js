@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Copy, Plus, Trash2, Undo2 } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Loading, Modal, SearchInput, Select, Tabs, useCan, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Loading, Modal, SearchInput, Select, Tabs, useCan, useRun , useUrlRecord } from "@/components/ui";
 import { cls, leafAccounts, money, toCents, today } from "@/lib/format";
 import Attachments from "@/components/Attachments";
 
@@ -119,7 +119,7 @@ export default function EntriesPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const [open, setOpen] = useState(false); // false = مقفول، true = قيد جديد فاضي، كائن = تكرار قيد
-  const [detail, setDetail] = useState(null);
+  const [detail, openDetail, closeDetail, recHref] = useUrlRecord();
   const [loadEntry] = api.useLazyGetEntryQuery();
   const run = useRun();
   const copy = async (id) => { const e = await run(loadEntry(id)); if (e) setOpen(fromEntry(e)); };
@@ -132,7 +132,7 @@ export default function EntriesPage() {
           <SearchInput value={q} onChange={setQ} placeholder="بحث في البيان أو الرقم أو التاريخ..." />
           <Tabs value={status} onChange={setStatus} tabs={[["all", "الكل"], ["posted", "مرحّل"], ["draft", "مسودة"]]} />
         </div>
-        <DataTable rows={rows} onRowClick={(e) => setDetail(e.id)} empty="لا توجد قيود مطابقة" columns={[
+        <DataTable rows={rows} onRowClick={(e) => openDetail(e.id)} rowHref={(e) => recHref(e.id)} empty="لا توجد قيود مطابقة" columns={[
           { key: "id", label: "#" }, { key: "date", label: "التاريخ" }, { key: "memo", label: "البيان" },
           { key: "user", label: "المستخدم" },
           { key: "total", label: "المبلغ", num: true, render: (e) => <b>{money(e.total)}</b> },
@@ -146,7 +146,7 @@ export default function EntriesPage() {
       <Modal open={!!open} onClose={() => setOpen(false)} wide title={open && open !== true ? "تكرار قيد (عدّل اللي محتاجه واحفظ)" : "قيد يومية جديد"}>
         {open && <EntryForm initial={open === true ? null : open} onDone={() => setOpen(false)} />}
       </Modal>
-      <EntryDetail id={detail} onClose={() => setDetail(null)} onCopy={setOpen} />
+      <EntryDetail id={detail} onClose={closeDetail} onCopy={setOpen} />
     </>
   );
 }

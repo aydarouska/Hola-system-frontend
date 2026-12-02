@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { FileSpreadsheet, FileText, Search, X } from "lucide-react";
 import { exportElementToExcel, printElement } from "@/lib/excel";
@@ -7,6 +8,24 @@ import { api, setApproval, toast } from "@/store/store";
 import { cls } from "@/lib/format";
 
 // ---------- hooks ----------
+// سجل مفتوح في شباك (فاتورة، قيد...) ليه رابط خاص: ?id=12. كده كليك يمين على الصف بيظهر "فتح في علامة تبويب جديدة"
+export function useUrlRecord(key = "id") {
+  const path = usePathname();
+  const [val, setVal] = useState(null);
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get(key);
+    setVal(v ? (isNaN(+v) ? v : +v) : null);
+  }, [key, path]);
+  const sync = (v) => {
+    const u = new URL(window.location.href);
+    if (v == null) u.searchParams.delete(key); else u.searchParams.set(key, v);
+    window.history.replaceState(window.history.state, "", u);
+  };
+  const open = useCallback((v) => { setVal(v); sync(v); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const close = useCallback(() => { setVal(null); sync(null); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const href = (v) => `${path}?${key}=${v}`;
+  return [val, open, close, href];
+}
 // بينفّذ mutation ويعرض رسالة نجاح أو خطأ. بيرجع false لو فشل.
 export function useRun() {
   const dispatch = useDispatch();
@@ -184,7 +203,8 @@ export function Modal({ open, onClose, title, children, wide, exportTitle, expor
 }
 
 // columns: [{ key, label, num, render }]
-export function DataTable({ columns, rows, onRowClick, empty = "لا توجد بيانات", footer }) {
+const NOLINK = new Set(["copy", "edit", "wa", "act"]); // خانات فيها أزرار، مينفعش تبقى جوه رابط
+export function DataTable({ columns, rows, onRowClick, rowHref, empty = "لا توجد بيانات", footer }) {
   if (!rows) return <Loading />;
   if (!rows.length) return <Empty text={empty} />;
   return (
@@ -200,16 +220,25 @@ export function DataTable({ columns, rows, onRowClick, empty = "لا توجد ب
           </tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.id ?? i} onClick={onRowClick ? () => onRowClick(r) : undefined}
-              className={cls("border-b border-slate-100 last:border-0", onRowClick && "cursor-pointer hover:bg-royal-50/70")}>
-              {columns.map((c) => (
-                <td key={c.key} dir={c.num ? "ltr" : undefined} className={cls("px-3 py-2.5", c.num && "text-left tabular-nums")}>
-                  {c.render ? c.render(r) : r[c.key]}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {rows.map((r, i) => {
+            const href = rowHref && onRowClick ? rowHref(r) : null;
+            // الضغطة العادية بتفتح الشباك هنا، وكليك يمين / الزرار الأوسط / Ctrl بيفتح الرابط في تبويب جديد
+            const go = (e) => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); onRowClick(r); } };
+            return (
+              <tr key={r.id ?? i} onClick={onRowClick && !href ? () => onRowClick(r) : undefined}
+                className={cls("border-b border-slate-100 last:border-0", onRowClick && "cursor-pointer hover:bg-royal-50/70")}>
+                {columns.map((c) => {
+                  const content = c.render ? c.render(r) : r[c.key];
+                  const link = href && !NOLINK.has(c.key);
+                  return (
+                    <td key={c.key} dir={c.num ? "ltr" : undefined} className={cls(link ? "p-0" : "px-3 py-2.5", c.num && "text-left tabular-nums")}>
+                      {link ? <a href={href} onClick={go} className="block px-3 py-2.5 text-inherit no-underline">{content}</a> : content}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
         </tbody>
         {footer}
       </table>

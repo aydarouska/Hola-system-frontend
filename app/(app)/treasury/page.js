@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Landmark, Lock, Plus } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Modal, Select, useCan, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Modal, Select, useCan, useRun , useUrlRecord } from "@/components/ui";
 import { cls, leafAccounts, money, toCents, today } from "@/lib/format";
 import Attachments from "@/components/Attachments";
 
@@ -197,7 +197,7 @@ export default function TreasuryPage() {
   const [filter, setFilter] = useState(null);
   const { data } = api.useGetTreasuryQuery(filter);
   const [form, setForm] = useState(null);
-  const [view, setView] = useState(null);
+  const [view, setView, closeView, recHref] = useUrlRecord();
   const [ledger, setLedger] = useState(null);
   const [newAcc, setNewAcc] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -237,7 +237,7 @@ export default function TreasuryPage() {
             {cash.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </Select>
         </div>
-        <DataTable rows={data?.vouchers} onRowClick={(v) => setView(v.id)} empty="لا توجد سندات لسه" columns={[
+        <DataTable rows={data?.vouchers} onRowClick={(v) => setView(v.id)} rowHref={(v) => recHref(v.id)} empty="لا توجد سندات لسه" columns={[
           { key: "id", label: "#" }, { key: "date", label: "التاريخ" },
           { key: "kind", label: "النوع", render: (v) => <Badge tone={KIND[v.kind][1]}>{KIND[v.kind][0]}</Badge> },
           { key: "cash_account", label: "الخزنة / البنك" },
@@ -262,7 +262,7 @@ export default function TreasuryPage() {
       <Modal open={!!form} onClose={() => setForm(null)} title={form ? (form === "transfer" ? "تحويل بين الخزن والبنوك" : KIND[form][0]) : ""}>
         {form && (cash.length ? <VoucherForm kind={form} cash={cash} onDone={() => setForm(null)} /> : <p className="text-sm">ضيف خزنة أو بنك الأول.</p>)}
       </Modal>
-      <VoucherView id={view} onClose={() => setView(null)} />
+      <VoucherView id={view} onClose={closeView} />
       <CashLedger account={ledger} onClose={() => setLedger(null)} />
       <NewCashAccount open={newAcc} onClose={() => setNewAcc(false)} />
     </>

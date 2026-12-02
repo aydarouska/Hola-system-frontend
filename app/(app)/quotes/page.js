@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { FileCheck2, MessageCircle, Plus, Trash2 } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Loading, Modal, Select, useCan, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Loading, Modal, Select, useCan, useRun , useUrlRecord } from "@/components/ui";
 import { InvoiceDetail } from "@/components/InvoicesPage";
 import Attachments from "@/components/Attachments";
 import { addDaysISO, money, toCents, today, waLink } from "@/lib/format";
@@ -113,12 +113,12 @@ export default function QuotesPage() {
   const can = useCan();
   const { data } = api.useGetQuotesQuery();
   const [form, setForm] = useState(false);
-  const [view, setView] = useState(null);
+  const [view, openView, closeView, recHref] = useUrlRecord();
   const [inv, setInv] = useState(null);
   return (
     <>
       <Card title="عروض الأسعار" exportTitle="عروض الأسعار" actions={can("sales.create") && <Button onClick={() => setForm(true)}><Plus size={16} /> عرض سعر جديد</Button>}>
-        <DataTable rows={data} onRowClick={(q) => setView(q.id)} empty="لا توجد عروض أسعار لسه" columns={[
+        <DataTable rows={data} onRowClick={(q) => openView(q.id)} rowHref={(q) => recHref(q.id)} empty="لا توجد عروض أسعار لسه" columns={[
           { key: "number", label: "رقم" }, { key: "date", label: "التاريخ" }, { key: "contact", label: "العميل", render: (q) => <b>{q.contact}</b> },
           { key: "valid_until", label: "صالح حتى", render: (q) => q.valid_until || "-" },
           { key: "total", label: "الإجمالي", num: true, render: (q) => <b>{money(q.total)}</b> },
@@ -127,7 +127,7 @@ export default function QuotesPage() {
         <p className="mt-3 text-xs text-slate-400">عرض السعر مالوش أي قيد ولا بيخصم من المخزون. لما العميل يوافق، دوس "تحويل لفاتورة" وكل حاجة بتتسجل تلقائيًا.</p>
       </Card>
       <Modal open={form} onClose={() => setForm(false)} wide title="عرض سعر جديد">{form && <QuoteForm onDone={() => setForm(false)} />}</Modal>
-      <QuoteView id={view} onClose={() => setView(null)} onInvoice={setInv} />
+      <QuoteView id={view} onClose={closeView} onInvoice={setInv} />
       <InvoiceDetail id={inv} onClose={() => setInv(null)} />
     </>
   );

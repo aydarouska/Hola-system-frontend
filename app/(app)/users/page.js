@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Building2, Phone, Mail, Check, X, Users as UsersIcon, Briefcase } from "lucide-react";
+import { countryName, flag } from "@/lib/countries";
+import { getLang } from "@/lib/i18n";
 import { api } from "@/store/store";
 import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, useMe, useRun } from "@/components/ui";
 
@@ -18,12 +20,14 @@ export default function UsersPage() {
   const { data: reps = [] } = api.useGetRepsQuery();
   const [addUser, a] = api.useAddUserMutation();
   const [updateUser, u] = api.useUpdateUserMutation();
+  const [rejectSignup] = api.useRejectSignupMutation();
   const run = useRun();
   const me = useMe();
   const [q, setQ] = useState("");
   const [form, setForm] = useState(null);
 
-  const rows = useMemo(() => data?.filter((x) => (x.name + " " + x.email + " " + (x.rep || "")).toLowerCase().includes(q.trim().toLowerCase())), [data, q]);
+  const pending = (data || []).filter((x) => x.signup && !x.active);
+  const rows = useMemo(() => data?.filter((x) => !(x.signup && !x.active)).filter((x) => (x.name + " " + x.email + " " + (x.rep || "")).toLowerCase().includes(q.trim().toLowerCase())), [data, q]);
   const role = form && ROLES[form.role];
   const repOptions = role?.rep ? reps.filter((r) => r.type === role.rep) : [];
   const save = async (e) => {
@@ -35,6 +39,36 @@ export default function UsersPage() {
 
   return (
     <>
+      {pending.length > 0 && (
+        <Card title={`طلبات تسجيل جديدة (${pending.length})`}>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {pending.map((x) => (
+              <div key={x.id} className="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/60 to-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate font-extrabold text-navy-900" data-no-tr>{x.name}</div>
+                    {x.job_title && <div className="truncate text-xs text-slate-500" data-no-tr>{x.job_title}</div>}
+                  </div>
+                  <Badge tone="amber">في انتظار الموافقة</Badge>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-sm text-slate-600">
+                  <li className="flex items-center gap-2"><Building2 size={15} className="shrink-0 text-slate-400" /><b className="truncate text-slate-800" data-no-tr>{x.company_name}</b></li>
+                  {x.country && <li className="flex items-center gap-2" data-no-tr><span className="w-[15px] text-center">{flag(x.country)}</span>{countryName(x.country, getLang())}</li>}
+                  <li className="flex items-center gap-2"><Mail size={15} className="shrink-0 text-slate-400" /><span dir="ltr" className="truncate" data-no-tr>{x.email}</span></li>
+                  {x.phone && <li className="flex items-center gap-2"><Phone size={15} className="shrink-0 text-slate-400" /><span dir="ltr" data-no-tr>{x.phone}</span></li>}
+                  {(x.industry || x.company_size) && <li className="flex items-center gap-2"><Briefcase size={15} className="shrink-0 text-slate-400" /><span>{x.industry}</span>{x.company_size && <span className="text-xs text-slate-400"><UsersIcon size={12} className="inline" /> <span data-no-tr>{x.company_size}</span></span>}</li>}
+                </ul>
+                <div className="mt-2 text-xs text-slate-400">{fmt(x.created_at)}</div>
+                <div className="mt-3 flex gap-2">
+                  <Button size="sm" className="flex-1" onClick={() => setForm({ id: x.id, name: x.name, email: x.email, password: "", role: "accountant", rep_id: "", active: true })}><Check size={14} />موافقة وتحديد الدور</Button>
+                  <Button size="sm" variant="danger" onClick={() => confirm("رفض الطلب ومسحه؟") && run(rejectSignup(x.id), "اترفض الطلب")}><X size={14} />رفض</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <Card title="المستخدمون والصلاحيات" actions={<Button onClick={() => setForm({ name: "", email: "", password: "", role: "accountant", rep_id: "", active: true })}><Plus size={16} /> مستخدم جديد</Button>}>
         <div className="mb-4"><SearchInput value={q} onChange={setQ} placeholder="بحث بالاسم أو البريد..." /></div>
         <DataTable rows={rows} empty="لا يوجد مستخدمون مطابقون" columns={[

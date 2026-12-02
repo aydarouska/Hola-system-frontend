@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ClipboardList, Plus } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Loading, Modal, useCan, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Loading, Modal, useCan, useRun , useUrlRecord } from "@/components/ui";
 import { cls, money, today } from "@/lib/format";
 
 const STATUS = { draft: ["جاري الجرد", "amber"], submitted: ["مستني الاعتماد", "blue"], approved: ["اتعتمد واتسوّى", "green"], rejected: ["مرفوض", "red"] };
@@ -72,7 +72,7 @@ export default function StockCountsPage() {
   const { data } = api.useGetCountsQuery();
   const [add, a] = api.useAddCountMutation();
   const run = useRun();
-  const [open, setOpen] = useState(null);
+  const [open, setOpen, closeOpen, recHref] = useUrlRecord();
   const [date, setDate] = useState(today());
   const start = async () => { const r = await run(add({ date }), "بدأ جرد جديد بكميات النظام الحالية"); if (r?.id) setOpen(r.id); };
   return (
@@ -80,14 +80,14 @@ export default function StockCountsPage() {
       <div className="flex items-center gap-2"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-40" />
         <Button onClick={start} disabled={a.isLoading}><Plus size={16} /> جرد جديد</Button></div>
     )}>
-      <DataTable rows={data} onRowClick={(x) => setOpen(x.id)} empty="لسه مفيش جرد. ابدأ جرد جديد واكتب الكميات الفعلية." columns={[
+      <DataTable rows={data} onRowClick={(x) => setOpen(x.id)} rowHref={(x) => recHref(x.id)} empty="لسه مفيش جرد. ابدأ جرد جديد واكتب الكميات الفعلية." columns={[
         { key: "number", label: "رقم" }, { key: "date", label: "التاريخ" },
         { key: "status", label: "الحالة", render: (x) => <Badge tone={STATUS[x.status][1]}>{STATUS[x.status][0]}</Badge> },
         { key: "diffs", label: "أصناف فيها فرق", num: true },
         { key: "value", label: "قيمة الفروق", num: true, render: (x) => <b className={x.value < 0 ? "text-flag" : ""}>{money(x.value)}</b> },
         { key: "by", label: "بواسطة", render: (x) => x.created_by_name || "" }, { key: "dec", label: "اعتمد", render: (x) => x.decided_by_name || "" },
       ]} />
-      <CountView id={open} onClose={() => setOpen(null)} />
+      <CountView id={open} onClose={closeOpen} />
     </Card>
   );
 }

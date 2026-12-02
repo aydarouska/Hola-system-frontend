@@ -3,7 +3,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Card, DataTable, Tabs, useCan } from "@/components/ui";
+import { Badge, Card, DataTable, Tabs, useCan , useUrlRecord } from "@/components/ui";
 import { InvoiceDetail } from "@/components/InvoicesPage";
 import { cls, money, waLink } from "@/lib/format";
 
@@ -16,7 +16,7 @@ function Collections() {
   const params = useSearchParams();
   const [kind, setKind] = useState(params.get("kind") === "purchase" || !can("sales.view") ? "purchase" : "sale");
   const [filter, setFilter] = useState("late");
-  const [open, setOpen] = useState(null);
+  const [open, setOpen, closeOpen, recHref] = useUrlRecord();
   const { data } = api.useGetCollectionsQuery(kind);
   const { data: st = {} } = api.useGetSettingsQuery();
   const sale = kind === "sale";
@@ -41,7 +41,7 @@ function Collections() {
           {can("sales.view") && can("purchases.view") && <Tabs value={kind} onChange={setKind} tabs={[["sale", "من العملاء"], ["purchase", "للموردين"]]} />}
           <Tabs value={filter} onChange={setFilter} tabs={[["late", "المتأخر"], ["week", "المتأخر + الأسبوع الجاي"], ["all", "كل المفتوح"]]} />
         </div>
-        <DataTable rows={rows} onRowClick={(r) => setOpen(r.id)} empty={filter === "late" ? "مفيش فواتير متأخرة ✓" : "مفيش فواتير مفتوحة"} columns={[
+        <DataTable rows={rows} onRowClick={(r) => setOpen(r.id)} rowHref={(r) => recHref(r.id)} empty={filter === "late" ? "مفيش فواتير متأخرة ✓" : "مفيش فواتير مفتوحة"} columns={[
           { key: "number", label: "فاتورة" }, { key: "contact", label: sale ? "العميل" : "المورد", render: (r) => <b>{r.contact}</b> },
           { key: "date", label: "التاريخ" }, { key: "due_date", label: "الاستحقاق" },
           { key: "late", label: "الحالة", render: (r) => (r.late > 0 ? <Badge tone={r.late > 60 ? "red" : "amber"}>متأخر {r.late} يوم</Badge> : r.late === 0 ? <Badge tone="amber">مستحق النهارده</Badge> : <Badge tone="blue">باقي {-r.late} يوم</Badge>) },
@@ -54,7 +54,7 @@ function Collections() {
         ]} />
         <p className="mt-3 text-xs text-slate-400">تاريخ الاستحقاق = تاريخ الفاتورة + مدة السداد للعميل (من بياناته) أو اللي اتكتبت في الفاتورة. دوس على أي فاتورة عشان تفتحها وتسجل التحصيل.</p>
       </Card>
-      <InvoiceDetail id={open} onClose={() => setOpen(null)} />
+      <InvoiceDetail id={open} onClose={closeOpen} />
     </>
   );
 }

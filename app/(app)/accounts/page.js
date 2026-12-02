@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, Tabs, useCan, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, Tabs, useCan, useRun , useUrlRecord } from "@/components/ui";
 import { ACCOUNT_TYPES, money } from "@/lib/format";
 
 function Ledger({ account, onClose }) {
@@ -35,7 +35,8 @@ export default function AccountsPage() {
   const [q, setQ] = useState("");
   const [type, setType] = useState("all");
   const [open, setOpen] = useState(false);
-  const [ledger, setLedger] = useState(null);
+  const [ledgerId, openLedger, closeLedger, recHref] = useUrlRecord();
+  const ledger = ledgerId ? (data || []).find((a) => a.id === ledgerId) || null : null;
   const [form, setForm] = useState({ code: "", name: "", type: "asset", is_cash: false, cf: "operating", parent_id: "" });
 
   // الشجرة: ترتيب كل حساب تحت أبوه، ورصيد الحساب الرئيسي = مجموع اللي تحته
@@ -71,7 +72,7 @@ export default function AccountsPage() {
           <SearchInput value={q} onChange={setQ} placeholder="بحث بالكود أو الاسم..." />
           <Tabs value={type} onChange={setType} tabs={[["all", "الكل"], ...Object.entries(ACCOUNT_TYPES)]} />
         </div>
-        <DataTable rows={rows} onRowClick={(a) => !a.parent && setLedger(a)} empty="لا توجد حسابات مطابقة" columns={[
+        <DataTable rows={rows} onRowClick={(a) => !a.parent && openLedger(a.id)} rowHref={(a) => (a.parent ? null : recHref(a.id))} empty="لا توجد حسابات مطابقة" columns={[
           { key: "code", label: "الكود" },
           { key: "name", label: "اسم الحساب", render: (a) => <span style={{ paddingInlineStart: a.depth * 20 }} className={a.parent ? "font-extrabold text-navy-900" : "font-semibold"}>{a.name}</span> },
           { key: "type", label: "النوع", render: (a) => <Badge tone="blue">{ACCOUNT_TYPES[a.type]}</Badge> },
@@ -81,7 +82,7 @@ export default function AccountsPage() {
         <p className="mt-3 text-xs text-slate-400">دوس على أي حساب فرعي عشان تفتح دفتر الأستاذ بتاعه. رصيد الحساب الرئيسي = مجموع الحسابات اللي تحته.</p>
       </Card>
 
-      <Ledger account={ledger} onClose={() => setLedger(null)} />
+      <Ledger account={ledger} onClose={closeLedger} />
 
       <Modal open={open} onClose={() => setOpen(false)} title="حساب جديد">
         <form onSubmit={save} className="grid gap-4">

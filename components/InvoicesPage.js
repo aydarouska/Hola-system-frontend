@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MessageCircle, Plus, Trash2 } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Empty, Field, Input, Loading, Modal, SearchInput, Select, Tabs, useCan, useMe, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Empty, Field, Input, Loading, Modal, SearchInput, Select, Tabs, useCan, useMe, useRun , useUrlRecord } from "@/components/ui";
 import { money, toCents, today, waLink } from "@/lib/format";
 import Attachments from "@/components/Attachments";
 
@@ -228,7 +228,7 @@ export function InvoiceDetail({ id, onClose }) {
               <tr className="no-print"><td className="font-bold text-slate-500">الحالة</td><td>{statusBadge(inv)} {inv.returned > 0 && <Badge tone="red">فيها مرتجع {money(inv.returned)}</Badge>}</td></tr>
               <tr className="no-print"><td className="font-bold text-slate-500">القيد / بواسطة</td><td>{inv.entry_id} · {inv.created_by_name || "-"}</td></tr>
             </tbody></table>
-            {sale && taxed && (settings.tax_no ? <div className="text-center"><InvoiceQR inv={inv} settings={settings} /><p className="text-[10px] text-slate-400">باركود الفاتورة الإلكترونية</p></div>
+            {sale && taxed && settings.einvoice_enabled !== "0" && (settings.tax_no ? <div className="text-center"><InvoiceQR inv={inv} settings={settings} /><p className="text-[10px] text-slate-400">باركود الفاتورة الإلكترونية</p></div>
               : <p className="no-print max-w-56 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">اكتب الرقم الضريبي للشركة في الإعدادات عشان الباركود يظهر.</p>)}
           </div>
           {inv.lines.length > 0 && <DataTable rows={inv.lines} columns={[
@@ -304,7 +304,7 @@ export default function InvoicesPage({ kind }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const [open, setOpen] = useState(false);
-  const [detail, setDetail] = useState(null);
+  const [detail, openDetail, closeDetail, recHref] = useUrlRecord();
   const can = useCan();
   const rows = useMemo(() => data?.filter((i) => (status === "all" || statusOf(i) === status) && (i.contact + " " + (i.rep || "") + " " + i.number + " " + i.date).includes(q.trim())), [data, q, status]);
   const sum = (k) => (rows || []).reduce((s, i) => s + i[k], 0);
@@ -316,7 +316,7 @@ export default function InvoicesPage({ kind }) {
           <SearchInput value={q} onChange={setQ} placeholder={`بحث باسم ${sale ? "العميل" : "المورد"} أو المندوب أو الرقم...`} />
           <Tabs value={status} onChange={setStatus} tabs={[["all", "الكل"], ["unpaid", "غير مدفوعة"], ["partial", "جزئية"], ["paid", "مدفوعة"]]} />
         </div>
-        <DataTable rows={rows} onRowClick={(i) => setDetail(i.id)} empty="لا توجد فواتير مطابقة" columns={[
+        <DataTable rows={rows} onRowClick={(i) => openDetail(i.id)} rowHref={(i) => recHref(i.id)} empty="لا توجد فواتير مطابقة" columns={[
           { key: "number", label: "رقم" }, { key: "date", label: "التاريخ" },
           { key: "contact", label: sale ? "العميل" : "المورد", render: (i) => <span className="font-semibold">{i.contact}</span> },
           { key: "rep", label: "المندوب", render: (i) => i.rep || <span className="text-slate-300">-</span> },
@@ -336,7 +336,7 @@ export default function InvoicesPage({ kind }) {
       <Modal open={open} onClose={() => setOpen(false)} wide title={`فاتورة ${sale ? "مبيعات" : "مشتريات"} جديدة`}>
         {open && <InvoiceForm kind={kind} onDone={() => setOpen(false)} />}
       </Modal>
-      <InvoiceDetail id={detail} onClose={() => setDetail(null)} />
+      <InvoiceDetail id={detail} onClose={closeDetail} />
     </>
   );
 }

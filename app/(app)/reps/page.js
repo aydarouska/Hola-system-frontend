@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Empty, Field, Input, Loading, Modal, SearchInput, Select, Tabs, useCan, useCurrency, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Empty, Field, Input, Loading, Modal, SearchInput, Select, Tabs, useCan, useCurrency, useRun , useUrlRecord } from "@/components/ui";
 import { cls, money, toCents } from "@/lib/format";
 import RepReport, { LimitBar } from "@/components/RepReport";
 
@@ -18,7 +18,7 @@ export default function RepsPage() {
   const [q, setQ] = useState("");
   const [type, setType] = useState("all");
   const [form, setForm] = useState(null);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected, closeSelected, recHref] = useUrlRecord();
 
   const rows = useMemo(() => data?.filter((r) => (type === "all" || r.type === type) && (r.name + " " + (r.phone || "")).includes(q.trim())), [data, q, type]);
   const save = async (e) => {
@@ -26,7 +26,7 @@ export default function RepsPage() {
     const body = { ...form, credit_limit: toCents(form.credit_limit) };
     if (await run(form.id ? updateRep(body) : addRep(body), form.id ? "اتعدّلت بيانات المندوب" : "اتضاف المندوب")) setForm(null);
   };
-  if (selected) return <RepReport id={selected} onBack={() => setSelected(null)} />;
+  if (selected) return <RepReport id={selected} onBack={closeSelected} />;
 
   const total = (k) => (rows || []).reduce((s, r) => s + r[k], 0);
   return (
@@ -36,7 +36,7 @@ export default function RepsPage() {
           <SearchInput value={q} onChange={setQ} placeholder="بحث بالاسم أو التليفون..." />
           <Tabs value={type} onChange={setType} tabs={[["all", "الكل"], ["sales", "مندوبو المبيعات"], ["purchase", "مندوبو المشتريات"]]} />
         </div>
-        <DataTable rows={rows} onRowClick={(r) => setSelected(r.id)} empty="لا يوجد مندوبون. ضيف أول مندوب." columns={[
+        <DataTable rows={rows} onRowClick={(r) => setSelected(r.id)} rowHref={(r) => recHref(r.id)} empty="لا يوجد مندوبون. ضيف أول مندوب." columns={[
           { key: "name", label: "المندوب", render: (r) => <span className="font-semibold">{r.name}</span> },
           { key: "type", label: "النوع", render: (r) => <Badge tone={r.type === "sales" ? "blue" : "gray"}>{r.type === "sales" ? "مبيعات" : "مشتريات"}</Badge> },
           { key: "invoices", label: "الفواتير", num: true },

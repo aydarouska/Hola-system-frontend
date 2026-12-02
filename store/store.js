@@ -13,15 +13,38 @@ const authSlice = createSlice({
 export const hydrateAuth = () => (dispatch) =>
   dispatch(authSlice.actions.setAuth({ token: localStorage.getItem("hola_token"), name: localStorage.getItem("hola_name") }));
 export const signIn = (data) => (dispatch) => {
+  localStorage.removeItem("hola_own_company");
+  try { sessionStorage.setItem("hola_land", "1"); } catch {}
   localStorage.setItem("hola_token", data.token);
   localStorage.setItem("hola_name", data.name);
   dispatch(authSlice.actions.setAuth(data));
+};
+// المالك بيدخل شركة عميل: بنحفظ جلسته الأصلية عشان يرجع لها بزر واحد
+export const enterCompany = (data) => (dispatch) => {
+  if (!localStorage.getItem("hola_owner_token")) {
+    localStorage.setItem("hola_owner_token", localStorage.getItem("hola_token") || "");
+    localStorage.setItem("hola_owner_name", localStorage.getItem("hola_name") || "");
+  }
+  localStorage.setItem("hola_in_company", data.company);
+  localStorage.setItem("hola_token", data.token);
+  localStorage.setItem("hola_name", data.name);
+  dispatch(authSlice.actions.setAuth(data));
+  dispatch(api.util.resetApiState());
+};
+export const leaveCompany = () => (dispatch, getState) => {
+  const t = getState().auth.token, ot = localStorage.getItem("hola_owner_token"), on = localStorage.getItem("hola_owner_name") || "";
+  if (t) fetch("/api/logout", { method: "POST", headers: { authorization: "Bearer " + t } }).catch(() => {});
+  ["hola_owner_token", "hola_owner_name", "hola_in_company"].forEach((k) => localStorage.removeItem(k));
+  if (ot) { localStorage.setItem("hola_token", ot); localStorage.setItem("hola_name", on); dispatch(authSlice.actions.setAuth({ token: ot, name: on })); }
+  else dispatch(signOut());
+  dispatch(api.util.resetApiState());
 };
 export const signOut = () => (dispatch, getState) => {
   const t = getState().auth.token;
   if (t) fetch("/api/logout", { method: "POST", headers: { authorization: "Bearer " + t } }).catch(() => {});
   localStorage.removeItem("hola_token");
   localStorage.removeItem("hola_name");
+  ["hola_owner_token", "hola_owner_name", "hola_in_company", "hola_own_company"].forEach((k) => localStorage.removeItem(k));
   dispatch(authSlice.actions.setAuth({ token: null }));
   dispatch(api.util.resetApiState());
 };
@@ -69,10 +92,25 @@ export const api = createApi({
   tagTypes: ["Data"],
   endpoints: (b) => ({
     login: b.mutation({ query: (body) => ({ url: "/login", method: "POST", body }) }),
+    register: b.mutation({ query: (body) => ({ url: "/register", method: "POST", body }) }),
     getMe: b.query(get("/me")),
     changePassword: b.mutation(send((body) => ({ url: "/me/password", method: "PUT", body }))),
+    updateProfile: b.mutation(send((body) => ({ url: "/me/profile", method: "PUT", body }))),
+    getAvatar: b.query(get("/me/avatar")),
+    setAvatar: b.mutation(send((avatar) => ({ url: "/me/avatar", method: "PUT", body: { avatar } }))),
+    getSessions: b.query(get("/me/sessions")),
+    revokeSession: b.mutation(send((sid) => ({ url: `/me/sessions/${sid}`, method: "DELETE" }))),
+    revokeOtherSessions: b.mutation(send(() => ({ url: "/me/sessions", method: "DELETE" }))),
+    getMyActivity: b.query(get("/me/activity")),
+    getTenants: b.query(get("/platform/tenants")),
+    createTenant: b.mutation(post("/platform/tenants")),
+    enterTenant: b.mutation(send(({ id }) => ({ url: `/platform/tenants/${id}/enter`, method: "POST" }))),
+    tenantAccess: b.mutation(send(({ id, new_password }) => ({ url: `/platform/tenants/${id}/access`, method: "POST", body: { new_password } }))),
+    deleteTenant: b.mutation(send(({ id, confirm }) => ({ url: `/platform/tenants/${id}`, method: "DELETE", body: { confirm } }))),
+    updateTenant: b.mutation(send(({ id, ...body }) => ({ url: `/platform/tenants/${id}`, method: "PUT", body }))),
     getUsers: b.query(get("/users")),
     addUser: b.mutation(post("/users")),
+    rejectSignup: b.mutation(send((id) => ({ url: `/users/${id}/request`, method: "DELETE" }))),
     updateUser: b.mutation(send(({ id, ...body }) => ({ url: `/users/${id}`, method: "PUT", body }))),
     getSettings: b.query(get("/settings")),
     saveSettings: b.mutation(send((body) => ({ url: "/settings", method: "PUT", body }))),
@@ -142,6 +180,23 @@ export const api = createApi({
     getVoucher: b.query(get((id) => `/vouchers/${id}`)),
     addVoucher: b.mutation(post("/vouchers")),
     getEmployees: b.query(get("/employees")),
+    getPayrollSettings: b.query(get("/payroll-settings")),
+    savePayrollSettings: b.mutation(send((body) => ({ url: "/payroll-settings", method: "PUT", body }))),
+    getAssets: b.query(get("/assets")),
+    getAsset: b.query(get((id) => `/assets/${id}`)),
+    addAsset: b.mutation(post("/assets")),
+    updateAsset: b.mutation(send(({ id, ...body }) => ({ url: `/assets/${id}`, method: "PUT", body }))),
+    deleteAsset: b.mutation(send((id) => ({ url: `/assets/${id}`, method: "DELETE" }))),
+    disposeAsset: b.mutation(send(({ id, ...body }) => ({ url: `/assets/${id}/dispose`, method: "POST", body }))),
+    depreciateAssets: b.mutation(send(() => ({ url: "/assets-depreciate", method: "POST" }))),
+    getCommissions: b.query(get((month) => (month ? `/commissions?month=${month}` : "/commissions"))),
+    getCommissionRates: b.query(get("/commissions/rates")),
+    saveCommissionRates: b.mutation(send((body) => ({ url: "/commissions/rates", method: "PUT", body }))),
+    getCommissionPreview: b.query(get((month) => `/commissions/preview?month=${month}`)),
+    calcCommissions: b.mutation(post("/commissions/calc")),
+    addCommission: b.mutation(post("/commissions")),
+    payCommission: b.mutation(send(({ id, ...body }) => ({ url: `/commissions/${id}/pay`, method: "POST", body }))),
+    deleteCommission: b.mutation(send((id) => ({ url: `/commissions/${id}`, method: "DELETE" }))),
     addEmployee: b.mutation(post("/employees")),
     updateEmployee: b.mutation(send(({ id, ...body }) => ({ url: `/employees/${id}`, method: "PUT", body }))),
     getAdvances: b.query(get("/advances")),

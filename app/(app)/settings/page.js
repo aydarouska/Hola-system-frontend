@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import LangPicker from "@/components/LangPicker";
 import { api } from "@/store/store";
 import { useDispatch } from "react-redux";
 import { DatabaseBackup, Download, Trash2 } from "lucide-react";
@@ -111,9 +112,7 @@ export default function SettingsPage() {
             </Select>
           </Field>
           <Field label="لغة البرنامج الافتراضية">
-            <Select data-no-tr value={form.language || "ar"} onChange={(e) => set({ language: e.target.value })}>
-              {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-            </Select>
+            <LangPicker variant="field" value={form.language || "ar"} onChange={(k) => set({ language: k })} />
           </Field>
           <Field label="العنوان"><Input value={form.address || ""} onChange={(e) => set({ address: e.target.value })} /></Field>
           <Field label="التليفون"><Input dir="ltr" value={form.phone || ""} onChange={(e) => set({ phone: e.target.value })} /></Field>
@@ -125,6 +124,10 @@ export default function SettingsPage() {
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 sm:col-span-2">
             <input type="checkbox" checked={form.vat_enabled === "1"} onChange={(e) => set({ vat_enabled: e.target.checked ? "1" : "0" })} className="h-4 w-4 accent-royal-600" />
             الشركة مسجلة في ضريبة القيمة المضافة (الفواتير تطلع ضريبية وبباركود)
+          </label>
+          <label className="flex items-start gap-2 rounded-xl border border-royal-100 bg-royal-50/50 p-3 text-sm font-semibold text-slate-700 sm:col-span-2">
+            <input type="checkbox" checked={form.einvoice_enabled !== "0"} onChange={(e) => set({ einvoice_enabled: e.target.checked ? "1" : "0" })} className="mt-0.5 h-4 w-4 accent-royal-600" />
+            <span>تفعيل الفاتورة الإلكترونية (باركود QR على الفواتير الضريبية)<span className="block text-xs font-normal text-slate-500">لو شيلت العلامة، الفواتير هتطلع ضريبية عادي من غير الباركود.</span></span>
           </label>
           <Field label="نسبة الضريبة %"><Input dir="ltr" type="number" min="0" max="99" step="0.01" value={form.vat_rate ?? "15"} onChange={(e) => set({ vat_rate: e.target.value })} /></Field>
           <p className="self-end text-xs text-slate-500">السعودية 15% · مصر 14% · الإمارات 5%. الرقم الضريبي للشركة بيتكتب فوق في بيانات الشركة، وهو إلزامي عشان الباركود.</p>

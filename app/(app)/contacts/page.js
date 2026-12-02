@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { api } from "@/store/store";
-import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, Tabs, useCan, useMe, useRun } from "@/components/ui";
+import { Badge, Button, Card, DataTable, Field, Input, Modal, SearchInput, Select, Tabs, useCan, useMe, useRun , useUrlRecord } from "@/components/ui";
 import { money } from "@/lib/format";
 import Statement from "@/components/Statement";
 
@@ -14,7 +14,8 @@ export default function ContactsPage() {
   const [q, setQ] = useState("");
   const [type, setType] = useState("all");
   const [form, setForm] = useState(null);
-  const [statement, setStatement] = useState(null);
+  const [stId, openSt, closeSt, recHref] = useUrlRecord();
+  const statement = stId ? (data || []).find((c) => c.id === stId) || null : null;
   const can = useCan(), me = useMe();
   // المندوب بيشتغل على نوع واحد بس
   const fixedType = me?.repRole === "sales" ? "customer" : me?.repRole === "purchase" ? "vendor" : null;
@@ -32,7 +33,7 @@ export default function ContactsPage() {
           <SearchInput value={q} onChange={setQ} placeholder="بحث بالاسم أو التليفون..." />
           {!fixedType && <Tabs value={type} onChange={setType} tabs={[["all", "الكل"], ["customer", "العملاء"], ["vendor", "الموردون"]]} />}
         </div>
-        <DataTable rows={rows} onRowClick={setStatement} empty="لا توجد جهات مطابقة" columns={[
+        <DataTable rows={rows} onRowClick={(c) => openSt(c.id)} rowHref={(c) => recHref(c.id)} empty="لا توجد جهات مطابقة" columns={[
           { key: "name", label: "الاسم", render: (c) => <span className="font-semibold">{c.name}</span> },
           { key: "type", label: "النوع", render: (c) => <Badge tone={c.type === "customer" ? "blue" : "gray"}>{c.type === "customer" ? "عميل" : "مورد"}</Badge> },
           { key: "phone", label: "التليفون", render: (c) => <span dir="ltr">{c.phone}</span> },
@@ -45,7 +46,7 @@ export default function ContactsPage() {
         <p className="mt-3 text-xs text-slate-400">دوس على أي عميل أو مورد عشان تفتح كشف حسابه.</p>
       </Card>
 
-      <Statement contact={statement} onClose={() => setStatement(null)} />
+      <Statement contact={statement} onClose={closeSt} />
 
       <Modal open={!!form} onClose={() => setForm(null)} title={form?.id ? "تعديل البيانات" : "جهة جديدة"}>
         {form && (
