@@ -6,7 +6,7 @@ import { api } from "@/store/store";
 import { Badge, Card, DataTable, Empty, Loading, useCurrency } from "@/components/ui";
 import { cls, money } from "@/lib/format";
 
-const PIE = ["#1d4ed8", "#0b1f3f", "#3b6cf0", "#d92d3a", "#7aa2ff", "#64748b"];
+const PIE = ["#1d4ed8", "#0b1f3f", "#3b6cf0", "#d92d3a", "#7aa2ff", "#64748b", "#f08a93", "#0e7490"];
 const num = (v) => Number(v).toLocaleString("en-US");
 
 function Stat({ label, value, icon: Icon, tone = "blue", suffix }) {
@@ -80,17 +80,27 @@ export default function Dashboard() {
         </Card>
         <Card title="توزيع المصروفات">
           {pie.length ? (
-            <div dir="ltr" className="h-72">
+            <>
+            <div dir="ltr" className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={pie} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={3}>
                     {pie.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}
                   </Pie>
                   <Tooltip formatter={num} />
-                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
             </div>
+            {/* أسماء البنود برّه الرسمة، عشان مهما كترت أو طولت ما تركبش عليها */}
+            <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm text-slate-600">
+              {pie.map((x, i) => (
+                <li key={i} className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: PIE[i % PIE.length] }} />
+                  <span>{x.name}</span>
+                </li>
+              ))}
+            </ul>
+            </>
           ) : <Empty text="لا توجد مصروفات" />}
         </Card>
       </div>
