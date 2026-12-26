@@ -195,7 +195,7 @@ export function InvoiceDetail({ id, onClose }) {
   const [payInvoice, { isLoading }] = api.usePayInvoiceMutation();
   const run = useRun();
   const can = useCan();
-  const [pay, setPay] = useState({ amount: "", account_id: "", date: today() });
+  const [pay, setPay] = useState({ amount: "", withheld: "", account_id: "", date: today() });
   const [showReturn, setShowReturn] = useState(false);
   const cash = accounts.filter((a) => a.is_cash);
   const loaded = inv && inv.id === id;
@@ -208,8 +208,8 @@ export function InvoiceDetail({ id, onClose }) {
   const canReturn = loaded && can("returns") && inv.lines.some((l) => l.qty > l.returned);
   const submit = async (e) => {
     e.preventDefault();
-    const body = { id, amount: pay.amount ? toCents(pay.amount) : rest, account_id: +(pay.account_id || cash[0]?.id), date: pay.date };
-    if (await run(payInvoice(body), sale ? "تم تسجيل التحصيل" : "تم تسجيل السداد")) setPay({ ...pay, amount: "" });
+    const body = { id, amount: pay.amount ? toCents(pay.amount) : rest, withheld: toCents(pay.withheld), account_id: +(pay.account_id || cash[0]?.id), date: pay.date };
+    if (await run(payInvoice(body), sale ? "تم تسجيل التحصيل" : "تم تسجيل السداد")) setPay({ ...pay, amount: "", withheld: "" });
   };
 
   return (
@@ -266,8 +266,9 @@ export function InvoiceDetail({ id, onClose }) {
             </div>
           )}
           {rest > 0 && can("invoices.pay") && (
-            <form onSubmit={submit} className="no-print grid gap-3 rounded-xl border border-royal-100 bg-royal-50/60 p-4 sm:grid-cols-4 sm:items-end">
+            <form onSubmit={submit} className="no-print grid gap-3 rounded-xl border border-royal-100 bg-royal-50/60 p-4 sm:grid-cols-3 sm:items-end">
               <Field label="المبلغ"><Input dir="ltr" type="number" min="0.01" step="0.01" placeholder={money(rest)} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></Field>
+              <Field label="منه ضريبة خصم من المنبع"><Input dir="ltr" type="number" min="0" step="0.01" placeholder="0" value={pay.withheld} onChange={(e) => setPay({ ...pay, withheld: e.target.value })} /></Field>
               <Field label={sale ? "يُحصَّل في" : "يُسدَّد من"}>
                 <Select value={pay.account_id} onChange={(e) => setPay({ ...pay, account_id: e.target.value })}>
                   {cash.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -275,7 +276,7 @@ export function InvoiceDetail({ id, onClose }) {
               </Field>
               <Field label="التاريخ"><Input type="date" value={pay.date} onChange={(e) => setPay({ ...pay, date: e.target.value })} /></Field>
               <Button type="submit" disabled={isLoading}>{sale ? "تسجيل تحصيل" : "تسجيل سداد"}</Button>
-              <p className="text-xs text-slate-500 sm:col-span-4">سيب المبلغ فاضي عشان تدفع الباقي كله.</p>
+              <p className="text-xs text-slate-500 sm:col-span-3">سيب المبلغ فاضي عشان تدفع الباقي كله.</p>
             </form>
           )}
           <Attachments refType="invoice" refId={inv.id} />

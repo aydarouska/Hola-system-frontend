@@ -16,6 +16,7 @@ const ROLES = [
   ["salaries", "مصروف الرواتب", "expense", "5020"], ["salaries_payable", "رواتب مستحقة", "liability", "2100"],
   ["advances", "سلف الموظفين", "asset", "1300"], ["opening", "أرصدة افتتاحية", "equity", "3900"],
   ["vat_output", "ضريبة القيمة المضافة - مخرجات", "liability", "2200"], ["vat_input", "ضريبة القيمة المضافة - مدخلات", "asset", "1400"],
+  ["wht_payable", "ضريبة خصم من المنبع مستحقة", "liability", "2210"], ["wht_receivable", "ضريبة خصم من المنبع مدينة", "asset", "1410"],
 ];
 
 function Backups() {
@@ -130,6 +131,7 @@ export default function SettingsPage() {
             <span>تفعيل الفاتورة الإلكترونية (باركود QR على الفواتير الضريبية)<span className="block text-xs font-normal text-slate-500">لو شيلت العلامة، الفواتير هتطلع ضريبية عادي من غير الباركود.</span></span>
           </label>
           <Field label="نسبة الضريبة %"><Input dir="ltr" type="number" min="0" max="99" step="0.01" value={form.vat_rate ?? "15"} onChange={(e) => set({ vat_rate: e.target.value })} /></Field>
+          <Field label="نسبة ضريبة الدخل %"><Input dir="ltr" type="number" min="0" max="99" step="0.01" value={form.income_tax_rate ?? ""} onChange={(e) => set({ income_tax_rate: e.target.value })} placeholder="22.5" /></Field>
           <p className="self-end text-xs text-slate-500">السعودية 15% · مصر 14% · الإمارات 5%. الرقم الضريبي للشركة بيتكتب فوق في بيانات الشركة، وهو إلزامي عشان الباركود.</p>
         </div>
         <p className="mt-3 text-xs text-slate-500">باركود الفاتورة متوافق مع متطلبات المرحلة الأولى للفوترة الإلكترونية في السعودية (QR فيه اسم البائع والرقم الضريبي والتاريخ والإجمالي والضريبة). الربط المباشر مع منصة "فاتورة" (المرحلة الثانية) محتاج تسجيل الشركة عند الهيئة.</p>

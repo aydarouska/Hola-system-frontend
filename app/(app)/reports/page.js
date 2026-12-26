@@ -112,9 +112,10 @@ function Ratios({ x }) {
 
 // ضريبة الدخل (مصر) / الزكاة (السعودية): تقدير على أساس أرصدة البرنامج، والمحاسب يقدر يعدّل البنود
 const FIXED = /ثابت|معدات|سيار|مبان|مبنى|أثاث|اثاث|أراض|ارض|عقار|آلات|الات|أجهزة|اجهزة|إهلاك|اهلاك|استثمار طويل/;
-function TaxZakat({ d }) {
-  const [method, setMethod] = useState("zakat");
-  const [rate, setRate] = useState({ zakat: "2.5", tax: "22.5" });
+// البداية حسب إعدادات الشركة: لو نسبة ضريبة الدخل مكتوبة يبقى ضريبة دخل، وإلا زكاة
+function TaxZakat({ d, taxRate }) {
+  const [method, setMethod] = useState(taxRate ? "tax" : "zakat");
+  const [rate, setRate] = useState({ zakat: "2.5", tax: taxRate || "22.5" });
   const [adj, setAdj] = useState("");
   const assets = d.balance.assets.rows, liabs = d.balance.liabilities.rows;
   const [skipA, setSkipA] = useState(() => new Set(assets.filter((a) => FIXED.test(a.name)).map((a) => a.id)));
@@ -131,14 +132,14 @@ function TaxZakat({ d }) {
     <>
       <div className="no-print mb-5 grid gap-3 sm:grid-cols-3">
         <Field label="طريقة الحساب">
-          <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 rounded-lg border border-slate-300 px-3 text-sm">
+          <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 w-full min-w-0 rounded-lg border border-slate-300 px-3 text-sm">
             <option value="zakat">الزكاة (السعودية): على الوعاء الزكوي</option>
             <option value="tax">ضريبة الدخل (مصر وغيرها): على صافي الربح</option>
           </select>
         </Field>
         <Field label="النسبة %"><Input dir="ltr" type="number" step="0.0001" value={rate[method]} onChange={(e) => setRate({ ...rate, [method]: e.target.value })} /></Field>
         <Field label="تعديلات على الربح (مصروفات غير مقبولة +)"><Input dir="ltr" type="number" step="0.01" value={adj} onChange={(e) => setAdj(e.target.value)} placeholder="0" /></Field>
-        <p className="text-xs text-slate-500 sm:col-span-3">{method === "zakat" ? "الزكاة 2.5% للسنة الهجرية، و 2.5775% لو السنة المالية ميلادية. الوعاء = الأصول الزكوية - الالتزامات، وميقلش عن صافي الربح المعدّل." : "ضريبة الدخل على الشركات في مصر 22.5% من صافي الربح الخاضع للضريبة."}</p>
+        <p className="text-xs text-slate-500 sm:col-span-3">{method === "zakat" ? "الزكاة 2.5% للسنة الهجرية، و 2.5775% لو السنة المالية ميلادية. الوعاء = الأصول الزكوية - الالتزامات، وميقلش عن صافي الربح المعدّل." : "ضريبة الدخل على الشركات: مصر 22.5%، وإسبانيا 25% (23% للشركات الصغيرة) من صافي الربح الخاضع للضريبة."}</p>
       </div>
       <Sheet>
         <Row head label={method === "zakat" ? "حساب الوعاء الزكوي" : "حساب الربح الخاضع للضريبة"} />
@@ -339,7 +340,7 @@ export default function ReportsPage() {
             {tab === "forecast" && <Forecast />}
             {tab === "profit" && <Profit p={d.profit} />}
             {tab === "ratios" && <Ratios x={d.ratios} />}
-            {tab === "zakat" && <TaxZakat key={`${r.from}${r.to}`} d={d} />}
+            {tab === "zakat" && <TaxZakat key={`${r.from}${r.to}`} d={d} taxRate={settings?.income_tax_rate} />}
             {tab === "agedSale" && <Aged a={d.agedSale} party="العميل" />}
             {tab === "agedPurchase" && <Aged a={d.agedPurchase} party="المورد" />}
             {(tab === "agedSale" || tab === "agedPurchase") && (

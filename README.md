@@ -4,16 +4,19 @@ Web interface for **Hola System**, a multi-company accounting system. It is Arab
 
 **[Live demo](https://hola-system-frontend.vercel.app)** · **[Backend repository](https://github.com/aydarouska/Hola-system-backend)**
 
-| Demo login | |
-|---|---|
-| Email | `demo@holasystem.example` |
-| Password | `HolaDemo2026` |
+| Demo company | Email | Password |
+|---|---|---|
+| Star Company - Egyptian Taxes System | `egypt@holasystem.example` | `StarEgypt2026` |
+| Max Company - Spanish Taxes System | `spain@holasystem.example` | `MaxSpain2026` |
 
-The demo account is read-only and all of its data is fictional. The first request can take a few seconds while the server wakes up.
+- **Star Company** follows Egyptian rules: 14% VAT, withholding tax, social insurance and 22.5% corporate tax.
+- **Max Company** follows Spanish rules: PGC chart of accounts, 21% IVA, IRPF withholding, Seguridad Social and corporate tax.
+
+Both accounts are read-only and all of their data is fictional. The first request can take a few seconds while the server wakes up.
 
 ![Dashboard](docs/dashboard.jpg)
 
-| Sales invoices | Trial balance |
+| Sales invoices | Income statement (Spanish company) |
 |---|---|
 | ![Sales](docs/sales.jpg) | ![Reports](docs/reports.jpg) |
 | **Inventory** | **Login** |
