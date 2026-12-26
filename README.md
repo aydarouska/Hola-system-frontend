@@ -1,0 +1,60 @@
+# Hola System Accounting: Web App
+
+Web interface for **Hola System**, a multi-company accounting system. It is Arabic-first (right to left) and available in five languages.
+
+**[Live demo](https://hola-system-frontend.vercel.app)** · **[Backend repository](https://github.com/aydarouska/Hola-system-backend)**
+
+| Demo login | |
+|---|---|
+| Email | `demo@holasystem.example` |
+| Password | `HolaDemo2026` |
+
+The demo account is read-only and all of its data is fictional. The first request can take a few seconds while the server wakes up.
+
+![Dashboard](docs/dashboard.jpg)
+
+| Sales invoices | Trial balance |
+|---|---|
+| ![Sales](docs/sales.jpg) | ![Reports](docs/reports.jpg) |
+| **Inventory** | **Login** |
+| ![Inventory](docs/inventory.jpg) | ![Login](docs/login.jpg) |
+
+## Stack
+
+Next.js 16 (App Router), React 19, Redux Toolkit with RTK Query, Tailwind CSS 4, Recharts and ExcelJS.
+
+## Features
+
+- Dashboard with revenue, expenses, cash position and charts
+- Sales, purchases, quotations, returns and collections
+- Inventory, stock counts, treasury, expenses, payroll, fixed assets and commissions
+- Financial statements, VAT, ageing, profitability and cash forecast reports
+- Excel and PDF export
+- Arabic, English, French, German and Spanish, switching between RTL and LTR
+- Menus and pages adapt to the user's permissions, which the API also enforces
+- Command palette (`Ctrl K`) for quick search
+
+## Run locally
+
+Start the [backend](https://github.com/aydarouska/Hola-system-backend) first, then:
+
+```bash
+npm install
+npm run dev   # http://localhost:3000
+```
+
+Requests to `/api` are forwarded to `http://localhost:4000`. Set `API_URL` to use another backend.
+
+## Project structure
+
+```
+app/(app)/     Pages, one folder per module
+app/login/     Sign in and company registration
+components/    Shared UI: tables, invoices, statements, command palette
+lib/           Translations, number formatting, Excel export
+store/         Redux store and RTK Query API
+```
+
+## License
+
+All rights reserved. The code is published for portfolio review only. See [LICENSE](LICENSE).
