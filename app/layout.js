@@ -3,7 +3,7 @@ import Providers from "./providers";
 
 export const metadata = {
   title: "Hola System",
-  description: "النظام المحاسبي والإداري المتكامل",
+  description: "Integrated accounting and business management system",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Hola System", statusBarStyle: "black-translucent" },
   icons: { apple: "/icon-192.png" },
@@ -12,10 +12,10 @@ export const viewport = { themeColor: "#0b1f3f", width: "device-width", initialS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl" className="h-full antialiased" suppressHydrationWarning>
+    <html lang="en" dir="ltr" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        {/* اتجاه الصفحة حسب اللغة المحفوظة قبل ما الصفحة تظهر */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var l=localStorage.getItem("hola_lang");if(l&&l!=="ar"){document.documentElement.dir="ltr";document.documentElement.lang=l}}catch(e){}` }} />
+        {/* اللغة والاتجاه قبل ما الصفحة تظهر (الأساسي إنجليزي). النصوص مكتوبة بالعربي، فبنخفي الصفحة لحد ما تتترجم عشان العربي ما يبانش الأول */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var h=document.documentElement,l=localStorage.getItem("hola_lang")||"en";h.lang=l;h.dir=l==="ar"?"rtl":"ltr";if(l!=="ar"){h.setAttribute("data-i18n-wait","");setTimeout(function(){h.removeAttribute("data-i18n-wait")},4000)}}catch(e){}` }} />
       </head>
       <body className="min-h-full">
         <Providers>{children}</Providers>

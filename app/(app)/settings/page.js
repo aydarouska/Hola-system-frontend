@@ -7,7 +7,7 @@ import { DatabaseBackup, Download, Trash2 } from "lucide-react";
 import { toast } from "@/store/store";
 import { Badge, Button, Card, Field, Input, Loading, Modal, Select, useRun } from "@/components/ui";
 import { leafAccounts } from "@/lib/format";
-import { CURRENCIES, LANGS, getLang, setLang } from "@/lib/i18n";
+import { CURRENCIES, DEFAULT_LANG, LANGS, getLang, setLang } from "@/lib/i18n";
 
 // الحسابات اللي النظام بيستخدمها تلقائيًا (الفواتير والتحصيل والمرتبات والأرصدة الافتتاحية)
 const ROLES = [
@@ -97,7 +97,7 @@ export default function SettingsPage() {
     const maps = Object.fromEntries(ROLES.map(([k]) => [k, form["map_" + k] || null]));
     const ok = await run(saveSettings({ ...form, maps, lock_date: form.lock_date || "" }), "اتحفظت الإعدادات");
     // لو المدير غيّر اللغة الافتراضية، بنطبقها عليه هو كمان
-    if (ok && (form.language || "ar") !== getLang()) setLang(form.language || "ar");
+    if (ok && (form.language || DEFAULT_LANG) !== getLang()) setLang(form.language || DEFAULT_LANG);
   };
   return (
     <div className="grid max-w-4xl gap-5">
@@ -113,7 +113,7 @@ export default function SettingsPage() {
             </Select>
           </Field>
           <Field label="لغة البرنامج الافتراضية">
-            <LangPicker variant="field" value={form.language || "ar"} onChange={(k) => set({ language: k })} />
+            <LangPicker variant="field" value={form.language || DEFAULT_LANG} onChange={(k) => set({ language: k })} />
           </Field>
           <Field label="العنوان"><Input value={form.address || ""} onChange={(e) => set({ address: e.target.value })} /></Field>
           <Field label="التليفون"><Input dir="ltr" value={form.phone || ""} onChange={(e) => set({ phone: e.target.value })} /></Field>

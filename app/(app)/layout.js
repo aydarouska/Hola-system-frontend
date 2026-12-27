@@ -81,7 +81,7 @@ export default function AppLayout({ children }) {
   // لو المستخدم ما اختارش لغة على الجهاز ده، بنطبق اللغة الافتراضية للشركة من الإعدادات
   useEffect(() => {
     const def = settings?.language;
-    if (def && LANGS[def] && !localStorage.getItem(LANG_KEY) && def !== "ar") setLang(def);
+    if (def && LANGS[def] && !localStorage.getItem(LANG_KEY) && def !== getLang()) setLang(def);
   }, [settings?.language]);
   useEffect(() => { if (ready && !token) router.replace("/login"); }, [ready, token, router]);
   const nav = !me ? [] : platformMode ? NAV.filter(([href]) => href === "/platform")

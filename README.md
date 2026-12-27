@@ -1,6 +1,6 @@
 # Hola System Accounting: Web App
 
-Web interface for **Hola System**, a multi-company accounting system. It is Arabic-first (right to left) and available in five languages.
+Web interface for **Hola System**, a multi-company accounting system. It opens in English and is also available in Arabic (right to left), French, German and Spanish.
 
 **[Live demo](https://hola-system-frontend.vercel.app)** · **[Backend repository](https://github.com/aydarouska/Hola-system-backend)**
 
@@ -33,7 +33,7 @@ Next.js 16 (App Router), React 19, Redux Toolkit with RTK Query, Tailwind CSS 4,
 - Inventory, stock counts, treasury, expenses, payroll, fixed assets and commissions
 - Financial statements, VAT, ageing, profitability and cash forecast reports
 - Excel and PDF export
-- Arabic, English, French, German and Spanish, switching between RTL and LTR
+- English (default), Arabic, French, German and Spanish, switching between RTL and LTR
 - Menus and pages adapt to the user's permissions, which the API also enforces
 - Command palette (`Ctrl K`) for quick search
 

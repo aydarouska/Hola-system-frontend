@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { LANGS, getLang, setLang } from "@/lib/i18n";
+import { DEFAULT_LANG, LANGS, getLang, setLang } from "@/lib/i18n";
 import { cls } from "@/lib/format";
 
 // أعلام مرسومة SVG (أعلام الإيموجي مبتظهرش على ويندوز)
@@ -45,7 +45,7 @@ export function Flag({ lang, className }) {
 // بدون value/onChange بيغيّر لغة الجهاز على طول
 export default function LangPicker({ variant = "light", value, onChange, className }) {
   const [open, setOpen] = useState(false);
-  const [cur, setCur] = useState("ar");
+  const [cur, setCur] = useState(DEFAULT_LANG);
   const ref = useRef(null);
   useEffect(() => { setCur(getLang()); }, []);
   useEffect(() => {

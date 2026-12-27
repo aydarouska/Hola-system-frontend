@@ -62,3 +62,6 @@ body {
 .rise { opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
 .orb { animation: floaty 9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .wv, .orb, .rise { animation: none; opacity: 1; } }
+
+/* الصفحة مستخبية لحد ما الترجمة تخلص (app/layout.js و lib/i18n.js) */
+html[data-i18n-wait] body { visibility: hidden; }

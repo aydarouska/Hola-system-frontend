@@ -1,9 +1,9 @@
 {
-  "name": "Hola System - النظام المحاسبي",
+  "name": "Hola System - Accounting",
   "short_name": "Hola System",
-  "description": "النظام المحاسبي والإداري المتكامل",
-  "lang": "ar",
-  "dir": "rtl",
+  "description": "Integrated accounting and business management system",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

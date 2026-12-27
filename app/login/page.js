@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import LangPicker from "@/components/LangPicker";
-import { LANGS, getLang, setLang } from "@/lib/i18n";
+import { DEFAULT_LANG, LANGS, getLang, setLang } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { api, hydrateAuth, signIn } from "@/store/store";
@@ -50,7 +50,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const [lang, setL] = useState("ar");
+  const [lang, setL] = useState(DEFAULT_LANG);
 
   useEffect(() => { dispatch(hydrateAuth()); setL(getLang()); }, [dispatch]);
   useEffect(() => { if (ready && token) router.replace("/"); }, [ready, token, router]);
