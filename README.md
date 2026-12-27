@@ -9,6 +9,8 @@ Web interface for **Hola System**, a multi-company accounting system. It opens i
 | Star Company - Egyptian Taxes System | `egypt@holasystem.example` | `StarEgypt2026` |
 | Max Company - Spanish Taxes System | `spain@holasystem.example` | `MaxSpain2026` |
 
+The sign-in screen also has one-tap **Egyptian demo** and **Spanish demo** buttons.
+
 - **Star Company** follows Egyptian rules: 14% VAT, withholding tax, social insurance and 22.5% corporate tax.
 - **Max Company** follows Spanish rules: PGC chart of accounts, 21% IVA, IRPF withholding, Seguridad Social and corporate tax.
 

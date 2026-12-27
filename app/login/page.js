@@ -40,6 +40,12 @@ const AI = [
   "توقع التدفق النقدي والمبيعات القادمة",
 ];
 
+// حسابات التجربة: عامة ومكتوبة في README، وبياناتها كلها وهمية
+const DEMOS = [
+  ["شركة مصرية", "egypt@holasystem.example", "StarEgypt2026"],
+  ["شركة إسبانية", "spain@holasystem.example", "MaxSpain2026"],
+];
+
 export default function LoginPage() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -68,6 +74,10 @@ export default function LoginPage() {
       if (mode === "login") dispatch(signIn(await login({ email: form.email, password: form.password }).unwrap()));
       else { await register(form).unwrap(); setDone(true); setForm({ name: "", email: "", password: "" }); }
     } catch (err) { fail(err); }
+  };
+  const enterDemo = async (email, password) => {
+    setError("");
+    try { dispatch(signIn(await login({ email, password }).unwrap())); } catch (err) { fail(err); }
   };
   const switchMode = (m) => { setMode(m); setError(""); setDone(false); };
 
@@ -146,6 +156,19 @@ export default function LoginPage() {
                 className="w-full shadow-lg shadow-royal-600/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-royal-600/40 active:translate-y-0">
                 {mode === "login" ? (isLoading ? "جاري الدخول..." : "دخول") : (regLoading ? "جاري الإرسال..." : "إرسال الطلب")}
               </Button>
+              {mode === "login" && (
+                <div className="space-y-2.5 rounded-2xl bg-slate-50 p-3.5 ring-1 ring-slate-200">
+                  <p className="text-center text-sm text-slate-600">جرّب البرنامج من غير تسجيل، ببيانات وهمية</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {DEMOS.map(([name, email, password]) => (
+                      <button key={email} type="button" disabled={isLoading} onClick={() => enterDemo(email, password)}
+                        className="min-h-11 rounded-xl border border-royal-600/30 bg-white px-2 py-2 text-sm font-bold text-royal-600 transition duration-200 hover:border-royal-600 hover:bg-royal-600 hover:text-white disabled:opacity-60">
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <p className="text-center text-sm text-slate-500">
                 {mode === "login" ? "ليس لديك حساب؟" : "لديك حساب بالفعل؟"}{" "}
                 <button type="button" className="font-bold text-royal-600 transition hover:text-flag hover:underline" onClick={() => switchMode(mode === "login" ? "register" : "login")}>
