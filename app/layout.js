@@ -6,7 +6,10 @@ export const metadata = {
   description: "Integrated accounting and business management system",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Hola System", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icon-192.png" },
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon.svg", type: "image/svg+xml", sizes: "any" }],
+    apple: "/icon-192.png",
+  },
 };
 export const viewport = { themeColor: "#0b1f3f", width: "device-width", initialScale: 1 };
 
