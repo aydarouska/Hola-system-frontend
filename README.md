@@ -2,7 +2,7 @@
 
 Web interface for **Hola System**, a multi-company accounting system. It opens in English and is also available in Arabic (right to left), French, German and Spanish.
 
-**[Live demo](https://hola-system-frontend.vercel.app)** · **[Backend repository](https://github.com/aydarouska/Hola-system-backend)**
+**[Live demo](https://hola-system-frontend.vercel.app)**
 
 | Demo company | Email | Password |
 |---|---|---|
@@ -41,7 +41,7 @@ Next.js 16 (App Router), React 19, Redux Toolkit with RTK Query, Tailwind CSS 4,
 
 ## Run locally
 
-Start the [backend](https://github.com/aydarouska/Hola-system-backend) first, then:
+The backend (Node.js, Express and PostgreSQL) is in a private repository, available on request. With a backend running:
 
 ```bash
 npm install
